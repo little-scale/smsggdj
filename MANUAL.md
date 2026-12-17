@@ -491,9 +491,9 @@ The name is stored *inside* the song, so it travels with it.
 
 **The action menu**
 
-**Hold 2, then tap 1** to open the action menu on the right; tap **1** again (or
-pick **CANC**) to close it. With the menu open, **Up / Down** choose an action
-and **tap 1** runs it and closes the menu:
+**Hold 2, then tap 1** to open the action menu on the right. Release both,
+choose an action with **Up / Down**, then **tap 1** to show **SURE** and
+**tap 1 again** to confirm. Press **2** or choose **CANC** to cancel.
 
 - **SAVE** — write the current song to the selected slot. On an existing slot it
   overwrites; on the **empty slot** it creates a new file. *Saving only happens

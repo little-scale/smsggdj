@@ -12,7 +12,10 @@ The git history has the full detail; this is the curated summary.
   select a start row, mute or solo outputs, and export a stereo WAV and
   individual stems. Includes optional YM2413 playback, two demo songs and
   a native command-line renderer. No changes to either console ROM.
-- [Browser player](https://little-scale.github.io/smsggdj/) with live Phrase
+- [Browser tracker](https://little-scale.github.io/smsggdj/) running the stable
+  release ROMs in SMS Plus with keyboard, touch, gamepad, FM and local cartridge
+  saves. The player now lives under `/smsggdj/player/`.
+- [Browser player](https://little-scale.github.io/smsggdj/player/) with live Phrase
   view, read-only SMDJ4 cart slot selection, per-output volume, play-once,
   whole-loop export and ZIP downloads. Refined KIT replacement, WAV release
   and PAL startup timing against the v0.48 ROMs.

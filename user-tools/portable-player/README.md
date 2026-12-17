@@ -1,6 +1,6 @@
 # SMSGGDJ portable player · PSG + FM preview
 
-[Open the player](https://little-scale.github.io/smsggdj/) or
+[Open the player](https://little-scale.github.io/smsggdj/player/) or
 [download SMSGGDJ.html](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)
 and open it in Chrome. Press **Play** to hear
 [Afterglow](dist/Afterglow.smdj4), a four-track loop. You can copy just the

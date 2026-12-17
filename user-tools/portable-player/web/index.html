@@ -103,7 +103,7 @@
   <label>Colour<select id="colour" aria-label="Tracker colour"></select></label>
 </div>
 </main>
-<footer><span id="status" role="status">Ready</span><span id="line">Step --</span><span id="mode">PSG / FM off</span></footer>
+<footer><span id="status" role="status">Ready</span><span id="line">Step --</span><span id="mode">PSG / FM off</span><a hidden id="tracker" href="../">Tracker</a></footer>
 <!--
 @@NOTICES@@
 -->
@@ -111,6 +111,7 @@
 'use strict';
 @@cart@@
 const $=id=>document.getElementById(id), channels=['T1','T2','T3','NO'];
+$('tracker').hidden = !/^https?:$/.test(location.protocol) || !location.pathname.endsWith('/player/');
 const outputs=[...channels,'F1','F2','F3','F4','BD','SD','TT','TC','HH'];
 const gains=outputs.map(()=>100);
 let phraseView=false;

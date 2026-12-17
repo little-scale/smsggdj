@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMSGGDJ Tracker</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rle.js"></script>
+<script defer src="smdj4.js"></script>
+<script defer src="cart.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <h1><img src="logo.png" alt="SMSGGDJ"></h1>
+  <nav><span aria-current="page">Tracker</span><a href="./player/" target="_blank" rel="noopener">Player</a></nav>
+</header>
+<div class="toolbar">
+  <select aria-label="Console" id="model" disabled>
+    <option>Game Gear</option><option>SMS NTSC</option><option>SMS PAL</option>
+  </select>
+  <button id="power" disabled>Loading</button>
+  <label>Vol <input type="range" id="volume" aria-label="Volume" min="0" max="100" value="75"></label>
+</div>
+<div id="error" role="alert"></div>
+<div class="layout">
+  <section aria-label="Console">
+    <div class="display"><canvas width="160" height="144" id="screen" aria-label="Tracker console display"></canvas></div>
+    <div class="pad">
+      <div class="cross">
+        <button data-bit="1" aria-label="Up">↑</button>
+        <button data-bit="4" aria-label="Left">←</button>
+        <button data-bit="8" aria-label="Right">→</button>
+        <button data-bit="2" aria-label="Down">↓</button>
+      </div>
+      <button data-bit="64" class="start">Start</button>
+      <button data-bit="16" class="key">1</button>
+      <button data-bit="32" class="key">2</button>
+    </div>
+  </section>
+  <aside>
+    <h2>Controls</h2>
+    <dl>
+      <dt>Move</dt><dd>Arrows</dd>
+      <dt>Button 1 · Insert</dt><dd>Z</dd>
+      <dt>Button 2 · Hold</dt><dd>X</dd>
+      <dt>Play / stop</dt><dd>Enter</dd>
+      <dt>Enter / back</dt><dd>X + → / ←</dd>
+      <dt>Files from Song</dt><dd>X + ↓</dd>
+      <dt>File menu</dt><dd>X + Z</dd>
+    </dl>
+    <details>
+      <summary>Your first note</summary>
+      <p>Press Z to add a chain, then hold X and tap → to enter it. Repeat to create and enter a phrase. Press Z for C4, then Enter to play.</p>
+    </details>
+    <h2>Cartridge</h2>
+    <p>Save in <strong>FILES</strong> before leaving. Choose SAVE or LOAD and press 1 twice. Unsaved edits disappear on reload.</p>
+    <div class="actions">
+      <button id="import" disabled>Import</button>
+      <input type="file" hidden id="file" accept=".sav,.srm,.gz">
+      <button id="backup" disabled>Get .sav</button>
+    </div>
+    <p id="status" role="status">Loading cartridge…</p>
+  </aside>
+</div>
+<footer>
+  <a href="https://github.com/little-scale/smsggdj/blob/main/MANUAL.md" target="_blank" rel="noopener">Manual</a>
+  <a href="https://github.com/little-scale/smsggdj/releases/latest" target="_blank" rel="noopener">ROM<span id="version"></span></a>
+  <a href="source.zip">Source</a>
+  <a href="GPL.txt" target="_blank" rel="noopener">SMS Plus · GPLv2</a>
+</footer>
+</main>
+</body>
+</html>

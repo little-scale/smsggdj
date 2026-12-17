@@ -24,9 +24,22 @@ One source tree builds two ROMs:
 version-stamped `.sms` (Master System) or `.gg` (Game Gear) ROM; flash to a cart
 or open in an emulator, no toolchain needed.
 
+## SMSGGDJ Tracker
+
+**[Open the tracker](https://little-scale.github.io/smsggdj/)** ·
+[Browser guide and emulator source](user-tools/tracker/README.md)
+
+Make music in the actual latest stable ROM. Choose Game Gear, SMS NTSC or
+SMS PAL, then click **Start tracker**. Use the arrow keys, **Z** (button 1),
+**X** (button 2) and **Enter** (play/stop), or the on-screen controls.
+Enable FM in **OPTIONS → FM** for either console.
+
+**Save in FILES before leaving.** Browser storage keeps cartridge slots, not
+unsaved edits. Use **Get .sav** for a backup you can also open in the Player.
+
 ## SMSGGDJ Player
 
-**[Play in your browser](https://little-scale.github.io/smsggdj/)** ·
+**[Open the player](https://little-scale.github.io/smsggdj/player/)** ·
 **[Download the offline HTML](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)**
 
 Press **Play** to hear the built-in demo. Switch to **Phrase** to follow the
@@ -34,7 +47,7 @@ notes, instruments and commands as each track scrolls past the highlighted row.
 The offline player is a single file you can open in Chrome. No server, ROM or
 emulator needed. Your songs stay on your device.
 
-[![SMSGGDJ Player playing the demo in Phrase view, with step 06 highlighted across four tracks and the PSG mixer below](art/smsggdj-player.png)](https://little-scale.github.io/smsggdj/)
+[![SMSGGDJ Player playing the demo in Phrase view, with step 06 highlighted across four tracks and the PSG mixer below](art/smsggdj-player.png)](https://little-scale.github.io/smsggdj/player/)
 
 - **Open your music.** Drop in a `.smdj4` song or a current `.sav` or `.srm`
   cartridge save and select a song slot.
@@ -201,7 +214,9 @@ trigger wins), and WAV instruments remain fixed to T3.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Use it, fork it, learn from it.
+The tracker ROMs are MIT — see [LICENSE](LICENSE). The separate
+[browser emulator](user-tools/tracker/README.md#licensing) is distributed
+under GPL-2.0 with its component notices and source.
 
 The player includes [third-party notices](user-tools/portable-player/NOTICES)
 and the [emu2413 license](user-tools/portable-player/vendor/emu2413/LICENSE).

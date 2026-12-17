@@ -1,9 +1,14 @@
-name: SMSGGDJ Player
+name: SMSGGDJ Tracker and Player
 on:
   push:
     branches: [main]
     paths:
       - 'user-tools/portable-player/dist/**'
+      - 'user-tools/portable-player/web/**'
+      - 'user-tools/tracker/**'
+      - 'tools/rle.js'
+      - 'tools/smdj4.js'
+      - 'art/smsggdj-logo.png'
       - '.github/workflows/player.yml'
   workflow_dispatch:
   release:
@@ -14,7 +19,7 @@ permissions:
 
 jobs:
   pages:
-    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,16 +34,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main
           persist-credentials: false
-      - name: Stage only the player and example songs
-        working-directory: user-tools/portable-player/dist
-        run: |
-          mkdir site
-          cp SMSGGDJ.html site/index.html
-          cp Afterglow.smdj4 FM-test.smdj4 site/
+      - name: Bundle latest stable ROMs, tracker and offline player
+        working-directory: user-tools/tracker
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node package.js --release
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: user-tools/portable-player/dist/site
+          path: user-tools/tracker/build/site
       - id: deployment
         uses: actions/deploy-pages@v5
 
