@@ -24,11 +24,30 @@ One source tree builds two ROMs:
 version-stamped `.sms` (Master System) or `.gg` (Game Gear) ROM; flash to a cart
 or open in an emulator, no toolchain needed.
 
-**[Open the SMSGGDJ Player](https://little-scale.github.io/smsggdj/)** (preview)
-or **[download the offline HTML](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)**.
-Press **Play** for the demo, or drop in a `.smdj4` song or current `.sav` cart
-and select a slot. Watch the notes scroll in **Phrase** view. Everything runs
-in your browser; your music stays on your device.
+## SMSGGDJ Player
+
+**[Play in your browser](https://little-scale.github.io/smsggdj/)** ·
+**[Download the offline HTML](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)**
+
+Press **Play** to hear the built-in demo. Switch to **Phrase** to follow the
+notes, instruments and commands as each track scrolls past the highlighted row.
+The offline player is a single file you can open in Chrome. No server, ROM or
+emulator needed. Your songs stay on your device.
+
+[![SMSGGDJ Player playing the demo in Phrase view, with step 06 highlighted across four tracks and the PSG mixer below](art/smsggdj-player.png)](https://little-scale.github.io/smsggdj/)
+
+- **Open your music.** Drop in a `.smdj4` song or a current `.sav` or `.srm`
+  cartridge save and select a song slot.
+- **Mix the outputs.** Adjust levels, mute or solo channels, and turn on
+  **FM sound** for YM2413 voices and drums.
+- **Export WAVs.** Choose seconds or whole loops. Download the stereo mix
+  and four PSG stems (13 stems with FM on) individually or together as a ZIP.
+
+This is a preview. KIT/WAV timing and FM playback are approximate.
+[Player guide and example songs](user-tools/portable-player/README.md) ·
+[Test results and limitations](user-tools/portable-player/STATUS.md)
+
+## Game Gear sync
 
 > **Hardware-verified Game Gear sync:** the EXT-port paddle and
 > [Chipbridge](https://github.com/little-scale/chipbridge) hardware have been
@@ -43,8 +62,14 @@ in your browser; your music stays on your device.
 
 ## Build & run
 
-Needs [WLA-DX](https://github.com/vhelin/wla-dx) (`wla-z80` + `wlalink`) and
-Python 3. `make run` launches the bundled Emulicious (needs Java).
+To build the ROMs, install Make, [WLA-DX](https://github.com/vhelin/wla-dx)
+(`wla-z80` and `wlalink`) and Python 3 with Pillow (`python3 -m pip install Pillow`).
+
+For `make run` and `make run-gg`, install Java and place your own copy of
+Emulicious at `tools/emulicious/Emulicious.jar`. If Java is on your PATH
+instead of at `/opt/homebrew/opt/openjdk/bin/java`, use `make run JAVA=java`
+or `make run-gg JAVA=java`. Emulicious isn't included in this repository,
+and you don't need it to build the ROMs.
 
 ```sh
 make          # build both: build/smsggdj.sms and build/smsggdj.gg
@@ -68,12 +93,7 @@ and press play.
 
 - **[MANUAL.md](MANUAL.md)** — the user guide: controls, screens, writing a
   song, instruments, commands, live mode, saving, sync.
-- **[Player guide and example songs](user-tools/portable-player/README.md)** —
-  adjust individual levels, mute or solo outputs, and render stereo WAVs
-  by seconds or whole loops. Enable **FM sound** for YM2413 voices and drums.
-  Download four PSG stems or all 13 outputs with FM on, individually or
-  as a ZIP. KIT/WAV timing and FM playback
-  are approximate. [Test results and limitations](user-tools/portable-player/STATUS.md).
+- **[SMSGGDJ Player](#smsggdj-player)** — listen to songs and export WAVs in your browser.
 - **[tools/patcher.html](tools/patcher.html)** — drop a built ROM + your own
   sounds in a browser, tune them (trim, gain, tanh, fades), audition the exact
   console sound, and download a ROM with your sample bank. No toolchain.
@@ -93,9 +113,10 @@ and press play.
   waveforms and names, **audition** each through a JS port of the emu2413
   YM2413 core, then download the patched ROM. No toolchain.
 - **[tools/als2smdj.html](tools/als2smdj.html)** — drop an Ableton Live Set
-  (`.als`) and get a `.smdj` song: the first 3 MIDI tracks' Session clips become
-  phrases/chains on a 16th-note grid (highest note wins, out-of-range folds in,
-  note-offs ignored). Load the result with `savetool.html`. No toolchain.
+  (`.als`) and download a one-song SMDJ4 `.sav` for your cartridge's SRAM size.
+  Session clips from the first three MIDI tracks become phrases and chains on a
+  16th-note grid (highest note wins, out-of-range notes fold in, note-offs
+  ignored). Open the save directly in the [player](#smsggdj-player) or an emulator.
 
 ## For developers
 
@@ -159,7 +180,7 @@ tools/      Python build tools + the browser apps:
               fmpatch.html      browser FM custom-preset editor
 samples/    sample sources: one subfolder per kit (up to 8 kits x 8 WAVs);
             samples/pool.bin (if present) overrides as a pre-baked bank
-art/        the logo art
+art/        logo, cartridge labels and player screenshot
 ```
 
 ## Sample bank
@@ -185,8 +206,7 @@ MIT — see [LICENSE](LICENSE). Use it, fork it, learn from it.
 The player includes [third-party notices](user-tools/portable-player/NOTICES)
 and the [emu2413 license](user-tools/portable-player/vendor/emu2413/LICENSE).
 
-The bundled Emulicious emulator (`tools/emulicious/`, not in this repo) has its
-own license.
+Emulicious is distributed separately under its own license.
 
 ---
 
