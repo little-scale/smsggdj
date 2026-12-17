@@ -1,0 +1,57 @@
+YM2413: emu2413 v1.7.1 by Mitsutaka Okazaki (MIT, licence appended in HTML).
+https://github.com/digital-sound-antiques/emu2413
+Revision cfcf0386c8bc1eba283cd032c5e27e75ee10d94d, vendor/emu2413/LICENSE.
+Changes: avoid a signed left shift and mark unused quality arguments.
+
+SMSGGDJ tracker, logo, generated period/modulation tables and bitmap font:
+MIT License
+
+Copyright (c) 2026 Seb Tomczak (little-scale)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+PSG divider, noise and latch logic adapted from little-scale/genmddj
+024f088, user-tools/portable-player/src/sn76489.c (clean source).
+Changes: embedded state, reset phase, unipolar taps, new SMS/GG mixer.
+Worklet queue adapted from the same revision, web/audio-output.js.
+Changes: standalone processor, per-block meter and position messages.
+Player layout and optional WOFF generator adapted from the local GENMDDJ
+portable-player web UI and tools/make_web_font.py (local changes on
+024f088). Uses SMSGGDJ Mode 4 tiles, palettes and four-channel layout.
+MIT License
+
+Copyright (c) 2026 Sebastian Tomczak (little-scale)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

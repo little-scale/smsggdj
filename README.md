@@ -24,6 +24,11 @@ One source tree builds two ROMs:
 version-stamped `.sms` (Master System) or `.gg` (Game Gear) ROM; flash to a cart
 or open in an emulator, no toolchain needed.
 
+**[Download the standalone SMSGGDJ Player](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)** (preview) —
+save the HTML file, open it in Chrome and press **Play** for the built-in
+demo. Drop in an exported `.smdj4` song to hear your own music. Works offline,
+without a server, ROM or emulator.
+
 > **Hardware-verified Game Gear sync:** the EXT-port paddle and
 > [Chipbridge](https://github.com/little-scale/chipbridge) hardware have been
 > tested in several real-console setups:
@@ -62,6 +67,11 @@ and press play.
 
 - **[MANUAL.md](MANUAL.md)** — the user guide: controls, screens, writing a
   song, instruments, commands, live mode, saving, sync.
+- **[Player guide and example songs](user-tools/portable-player/README.md)** —
+  play songs exported by the Save Tool, mute or solo outputs, and render
+  stereo WAVs. Enable **FM sound** for YM2413 voices and drums. Export four
+  PSG stems or all 13 outputs with FM on. KIT/WAV timing and FM playback
+  are approximate. [Test results and limitations](user-tools/portable-player/STATUS.md).
 - **[tools/patcher.html](tools/patcher.html)** — drop a built ROM + your own
   sounds in a browser, tune them (trim, gain, tanh, fades), audition the exact
   console sound, and download a ROM with your sample bank. No toolchain.
@@ -136,6 +146,7 @@ and press play.
 ```
 src/        Z80 assembly (main, vdp, input, psg, engine, sample, editor)
 adapter/    universal XIAO RP2040 / Pico USB-MIDI sync firmware + wiring
+user-tools/portable-player/   standalone HTML player, C99 engine, CLI and tests
 tools/      Python build tools + the browser apps:
               makefont / maketables / makelogo  (build inputs)
               smsggdj_sample.py   WAV/pool -> sample bank
@@ -168,6 +179,9 @@ trigger wins), and WAV instruments remain fixed to T3.
 ## License
 
 MIT — see [LICENSE](LICENSE). Use it, fork it, learn from it.
+
+The player includes [third-party notices](user-tools/portable-player/NOTICES)
+and the [emu2413 license](user-tools/portable-player/vendor/emu2413/LICENSE).
 
 The bundled Emulicious emulator (`tools/emulicious/`, not in this repo) has its
 own license.

@@ -3,6 +3,16 @@
 All notable, user-facing changes to **SMSGGDJ**. Dates are YYYY-MM-DD.
 The git history has the full detail; this is the curated summary.
 
+## Unreleased
+
+### Added
+
+- **[Standalone SMSGGDJ Player](user-tools/portable-player/README.md)** (preview)
+  for v0.48 `.smdj4` songs. Open a single HTML file offline to play songs,
+  select a start row, mute or solo outputs, and export a stereo WAV and
+  individual stems. Includes optional YM2413 playback, two demo songs and
+  a native command-line renderer. No changes to either console ROM.
+
 ## v0.48 — 2026-10-25
 
 ### Added

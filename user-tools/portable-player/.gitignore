@@ -1,0 +1,6 @@
+/build/
+/dist/*
+!/dist/SMSGGDJ.html
+!/dist/Afterglow.smdj4
+!/dist/FM-test.smdj4
+/reference/
