@@ -1,0 +1,61 @@
+name: SMSGGDJ Player
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'user-tools/portable-player/dist/**'
+      - '.github/workflows/player.yml'
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    if: github.event_name != 'release' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: player-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Stage only the player and example songs
+        working-directory: user-tools/portable-player/dist
+        run: |
+          mkdir site
+          cp SMSGGDJ.html site/index.html
+          cp Afterglow.smdj4 FM-test.smdj4 site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: user-tools/portable-player/dist/site
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Attach the tagged offline player without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if ! gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq SMSGGDJ.html; then
+            gh release upload "$TAG" user-tools/portable-player/dist/SMSGGDJ.html
+          fi

@@ -25,9 +25,9 @@ build/smdj-player: $(CORE) $(HEADERS) src/cli.c src/wav.h
 	$(CC) $(CFLAGS) -Ibuild -Isrc $(CORE) src/cli.c -lm -o $@
 build/player.wasm: $(CORE) $(HEADERS)
 	emcc $(CFLAGS) -Ibuild -Isrc $(CORE) -o $@ --no-entry -sSTANDALONE_WASM=1 -sMALLOC=emmalloc \
-	  -sEXPORTED_FUNCTIONS=_malloc,_free,_smdj_create,_smdj_destroy,_smdj_load_song,_smdj_load_bank,_smdj_set_fm,_smdj_outputs,_smdj_error,_smdj_error_offset,_smdj_warnings,_smdj_start,_smdj_set_mask,_smdj_render,_smdj_position
+	  -sEXPORTED_FUNCTIONS=_malloc,_free,_smdj_create,_smdj_destroy,_smdj_load_song,_smdj_load_bank,_smdj_set_fm,_smdj_outputs,_smdj_error,_smdj_error_offset,_smdj_warnings,_smdj_start,_smdj_set_mask,_smdj_render,_smdj_position,_smdj_set_gain,_smdj_loop_frames
 web: dist/SMSGGDJ.html
-dist/SMSGGDJ.html: vendor/emu2413/LICENSE
+dist/SMSGGDJ.html: vendor/emu2413/LICENSE web/cart.js web/zip.js ../../tools/rle.js ../../tools/smdj4.js
 dist/SMSGGDJ.html: build/player.wasm build/four.smdj4 web/tracker.woff web/index.html web/styles.css web/worker.js web/output.js tools/package.js NOTICES ../../art/smsggdj-logo.png ../../src/vdp.asm
 	node tools/package.js
 build/check: $(CORE) $(HEADERS) tests/check.c

@@ -54,22 +54,44 @@ static void schedule(Smdj *p,int trigger){
     const uint64_t tick=15u*p->rate,now=p->s.time/tick;
     const unsigned frame=p->frameClocks/15,blank=frame-192*228;
     uint64_t base=now/frame*frame;
-    /* wav_copybuf converts 32 entries before the DAC is armed. */
+    /* Allow for wav_copybuf relative to the KIT startup estimate.
+       When armed mid-display, the pending IRQ runs immediately after EI. */
     unsigned phase=now-base;
-    if(trigger&&d->mode==2)phase+=32*108;
+    if(trigger&&d->mode==2)phase+=32*92+(p->machine==GAME_GEAR?72:0);
     const unsigned budget=p->pal?59:34;
     if(!trigger&&!phase)d->slot=0;
     if(!trigger&&d->slot<budget){
         d->slot++;
-        d->next=p->s.time+tick*vb_cycles(d);
+        unsigned cycles=vb_cycles(d);
+        if(!phase&&d->mode==1&&d->speed==3)cycles-=15;
+        d->next=p->s.time+tick*cycles;
         return;
     }
     unsigned next=blank+456;
-    if(!trigger&&d->slot==budget&&phase>blank)
-        phase+=228; /* finish the VBlank loop before servicing the pending IRQ */
+    if(!trigger&&d->slot==budget&&phase>blank){
+        /* PAL 1x can have a line IRQ pending after the software loop.
+           The shorter low-nibble handler can squeeze in a second write. */
+        if(d->mode==1&&!d->speed&&phase+190<blank+912&&phase>blank+456){
+            d->slot++;
+            d->next=(base+blank+3*456-32)*tick;
+            return;
+        }
+        phase+=228;
+    }
+    if(!trigger&&d->mode==1&&phase==blank+3*456-32){
+        d->next=p->s.time+237*tick;
+        return;
+    }
+    if(trigger&&d->mode==2&&phase>=next){
+        d->slot=budget+1;
+        d->next=(base+phase+455)*tick;
+        return;
+    }
+    if(!trigger&&d->mode==2&&d->slot>budget&&phase%456>420)
+        phase+=40; /* pending handler still busy at the next edge */
     if(phase>=next){
         next+=((phase-next)/456+1)*456;
-        if(trigger&&next-phase<240)next+=456;
+        if(trigger&&next-phase<(d->replacing?370u:240u))next+=456;
     }
     if(next>frame){
         d->slot=1;
@@ -99,6 +121,7 @@ void dac_start(Smdj *p,Lane *l,unsigned c,unsigned override){
     State *s=&p->s;
     const uint8_t *a=p->data+INS+16*l->inst;
     Dac d={0};
+    d.replacing=s->dac.mode!=0;
     d.owner=c;
     if(a[0]==2){
         unsigned slot=8*(a[2]&7)+(l->note&7);

@@ -149,6 +149,7 @@ dist: all $(RELROM) $(RELGGROM)
 	@echo "release assets ($(VTAG)):"
 	@echo "  $(RELROM)"
 	@echo "  $(RELGGROM)"
+	@echo "  user-tools/portable-player/dist/SMSGGDJ.html (attached automatically on GitHub release publication)"
 
 # One RP2040 UF2 for both the XIAO RP2040 and a standard 2 MB Raspberry Pi
 # Pico. The firmware uses shared GPIO numbers GP0/GP1 and GP6/GP7.

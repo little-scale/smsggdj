@@ -22,8 +22,8 @@
 </header>
 <div class="controls">
   <div class="actions">
-    <button class="primary" id="open">Open .smdj4</button>
-    <input type="file" accept=".smdj4" hidden id="file">
+    <button class="primary" id="open">Open song</button>
+    <input type="file" accept=".smdj4,.sav,.srm,.gz" hidden id="file">
     <button id="demo">Demo</button>
   </div>
   <div class="actions player">
@@ -32,11 +32,12 @@
     <button id="stop" disabled>Stop</button>
   </div>
 </div>
+<label id="cart" hidden>Save slot <select id="slots"></select><span class="note" id="skipped"></span></label>
 <div id="notice" role="alert"></div>
 
 <section class="arrangement" aria-label="Song and sound outputs">
   <div class="bar">
-    <h2>Song</h2>
+    <div class="views"><button id="songView" aria-pressed="true">Song</button><button id="phraseView" aria-pressed="false">Phrase</button></div>
     <span class="hint">Select a row to start there.</span>
     <div class="actions">
       <button id="prev" aria-label="Previous rows"><span aria-hidden="true">&gt;</span></button>
@@ -48,6 +49,7 @@
   </div>
   <div class="lanes" id="tracks"><span>Row</span></div>
   <div id="matrix" role="region" aria-label="Song rows and chain numbers"></div>
+  <div id="phrases" hidden aria-label="Live phrase data"></div>
   <div class="lanes" id="mixer"><span>PSG</span></div>
   <div class="lanes extra" id="melody" hidden><span>FM</span></div>
   <div class="lanes extra" id="drums" hidden><span>Dr</span></div>
@@ -66,13 +68,15 @@
     </select></label>
     <label>Start row<span><input id="row" maxlength="2" value="00" pattern="[0-7]?[a-fA-F0-9]" autocomplete="off" spellcheck="false"> Hex</span></label>
     <label>Start at<span><input type="number" id="seek" min="0" max="3600" step="any" value="0"> Sec</span></label>
+    <label>Repeat<select id="repeat"><option value="repeat">Loop</option><option value="once">Play once</option></select></label>
     <label>Seed<input id="seed" type="number" min="1" max="65535" value="1"></label>
   </section>
   <section class="take" aria-labelledby="export">
     <h2 id="export">WAV export</h2>
-    <label>Duration<span><input id="duration" type="number" min="1" max="3600" value="30"> Sec</span></label>
+    <label>Length<select id="units"><option value="seconds">Seconds</option><option value="loops">Song loops</option></select></label>
+    <label>Duration<span><input id="duration" type="number" min="1" max="3600" value="30"><span id="unit">Sec</span></span></label>
     <label class="check"><input type="checkbox" id="stems"><span id="stemLabel">Include 4 stems</span></label>
-    <p class="note">The mix follows mute and solo. Stems include every output, even when muted.</p>
+    <p class="note">The mix follows volume, mute and solo. Stems keep original levels.</p>
     <div id="estimate"></div>
     <div class="actions"><button id="render" class="primary">Render WAV</button><button id="cancel" hidden>Cancel</button></div>
     <div id="progress" role="status"></div><div id="downloads"></div>
@@ -89,8 +93,9 @@
 <div class="bar options">
   <details>
     <summary>Help</summary>
-    <p>Drop a .smdj4 song exported by the Save Tool anywhere on this page. Files stay on your device.</p>
-    <p>Numbers in SONG are chains. Select a hex row from 00 to 7F or use the arrow keys on the grid. Follow tracks the first active lane. Start row and Start at apply to both playback and export.</p>
+    <p>Drop a .smdj4 song or a current .sav / .srm and select a slot. Files stay on your device.</p>
+    <p>Numbers in SONG are chains. Select a hex row from 00 to 7F or use the arrow keys on the grid. Follow tracks the first active lane. Phrase shows each current phrase independently: step, stored note, instrument and command.</p>
+    <p>Play once and Song loops start at the selected row without a time offset. A loop ends when all active lanes return to their starting positions. Tick stems for a ZIP including the mix.</p>
     <p>Uncheck an output to mute it. Solo can isolate one or more outputs. All on resets the mix. KIT on NO and WAV instruments use T3. Enable FM sound for four melodic voices and five drum outputs. FM is mono on both consoles.</p>
     <p>Video overrides the tracker's pitch and tempo tables, not the console clock. Game Gear runs at NTSC speed.</p>
     <p>For custom samples choose a 96 KiB pool or 128 KiB SMSGGDJ ROM. ROMs also supply the eight user FM patches. It stays active across songs until reset or reload.</p>
@@ -104,8 +109,11 @@
 -->
 <script>
 'use strict';
+@@cart@@
 const $=id=>document.getElementById(id), channels=['T1','T2','T3','NO'];
 const outputs=[...channels,'F1','F2','F3','F4','BD','SD','TT','TC','HH'];
+const gains=outputs.map(()=>100);
+let phraseView=false;
 const fmOn=()=>$('fm').value==='on';
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const moduleData=new WebAssembly.Module(decode('@@player.wasm@@'));
@@ -171,13 +179,62 @@ function draw(){
    }
    button.setAttribute('aria-label','Start row '+hex(r)+'. '+channels.map((ch,c)=>ch+' '+cells[c+1].textContent).join(', '));
  }
+ if(phraseView)drawPhrases();
  $('line').textContent='Step '+(active===undefined?'--':hex(active>>>24));
+}
+const columns=channels.map(()=>{
+ const column=document.createElement('div');
+ column.append(document.createElement('h2'));
+ for(let i=0;i<9;i++)column.append(document.createElement('div'));
+ column.children[5].className='current';
+ $('phrases').append(column);
+ return column;
+});
+function setView(phrase){
+ phraseView=phrase;
+ $('phrases').hidden=!phrase;
+ for(const key of ['matrix','tracks','prev','next','range','follow'])$(key).hidden=phrase;
+ $('songView').setAttribute('aria-pressed',!phrase);
+ $('phraseView').setAttribute('aria-pressed',phrase);
+ document.querySelector('.hint').textContent=phrase?'Step  Note  Inst  Cmd':'Select a row to start there.';
+ draw();
+}
+$('songView').onclick=()=>setView(false);
+$('phraseView').onclick=()=>setView(true);
+function previewPhrase(c){
+ let row=Math.min(127,parseInt($('row').value,16)||0);
+ const chain=r=>song[16+0x1300+4*r+c];
+ if(chain(row)===255){
+   while(row>=0&&chain(row)===255)row--;
+   if(row<0){row=0;while(row<128&&chain(row)===255)row++;}
+   else while(row>0&&chain(row-1)!==255)row--;
+ }
+ return row===128?255:song[16+0xe00+32*chain(row)];
+}
+function drawPhrases(){
+ const notes=['C-','C#','D-','D#','E-','F-','F#','G-','G#','A-','A#','B-'];
+ columns.forEach((col,c)=>{
+   const pos=lanes[c],playing=pos!==undefined&&(pos>>>24)!==255;
+   const ph=playing?(pos>>>16)&255:previewPhrase(c),line=playing?pos>>>24:0;
+   col.children[0].textContent=channels[c]+' PH '+(ph===255?'--':hex(ph));
+   for(let j=0;j<9;j++){
+     const step=(line+j+12)%16,el=col.children[j+1];
+     if(ph===255){el.classList.toggle('blank',j!==4);el.textContent='-- --- -- ---';continue;}
+     const off=16+256+ph*64+step*4;
+     const n=song[off],inst=song[off+1],cmd=song[off+2],midi=n+44;
+     const pitch=n?notes[midi%12]+(Math.floor(midi/12)-1-(midi>=131?7:0))+(midi>=131?'+':''):'---';
+     const effect=cmd?'-KHACEFGNPTVWMDLROISBXYZJQ'[cmd]+hex(song[off+3]):'---';
+     el.classList.toggle('blank',j!==4&&!n&&inst===255&&!cmd);
+     el.textContent=hex(step)+' '+pitch.padEnd(4)+(inst===255?'--':hex(inst))+' '+effect;
+   }
+ });
 }
 function browse(target){page=target;follow=false;draw();}
 $('prev').onclick=()=>browse(page-1);
 $('next').onclick=()=>browse(page+1);
 $('follow').onclick=()=>{follow=!follow;draw();};
 function mask(){return (solo||(fmOn()?8191:15))&~mute;}
+function updateMix(){live?.worker?.postMessage({update:true,mask:mask(),gains});}
 function mixer(){
  outputs.forEach((ch,c)=>{
   const bit=1<<c;
@@ -187,16 +244,31 @@ function mixer(){
   $('level'+c).classList.toggle('excluded',!(mask()&bit));
  });
  draw();
- live?.worker?.postMessage({update:true,mask:mask()});
+ updateMix();
 }
 outputs.forEach((ch,c)=>{
  const name=document.createElement('span');
  if(c<4){name.id='track'+c;$('tracks').append(name);}
  $(c<4?'mixer':c<8?'melody':'drums').insertAdjacentHTML('beforeend','<div class="channel"><div class="meter"><i id="level'+c+'"></i></div><label class="check"><input type="checkbox" aria-label="'+ch+' in mix" id="m'+c+'">'+ch+'</label><button aria-label="Solo '+ch+'" id="s'+c+'">Solo</button></div>');
+ const slider=document.createElement('input');
+ slider.type='range';slider.value=100;slider.id='gain'+c;
+ slider.setAttribute('aria-label',ch+' volume');
+ slider.oninput=()=>{
+   gains[c]=+slider.value;slider.title=slider.value+'%';
+   slider.setAttribute('aria-valuetext',slider.title);updateMix();
+ };
+ slider.ondblclick=()=>{slider.value=100;slider.oninput();};
+ $('s'+c).parentNode.append(slider);
  $('m'+c).onchange=()=>{mute^=1<<c;solo=0;mixer();};
  $('s'+c).onclick=()=>{solo^=1<<c;mute&=~solo;mixer();};
 });
-$('all').onclick=()=>{mute=solo=0;mixer();};
+$('all').onclick=()=>{mute=solo=0;resetGains();mixer();};
+function resetGains(){
+ gains.fill(100);
+ gains.forEach((_,i)=>{
+   const s=$('gain'+i);s.value=100;s.title='100%';s.setAttribute('aria-valuetext',s.title);
+ });
+}
 function showTime(t){$('time').value=Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');}
 function stop(){
  const old=live;live=null;
@@ -208,7 +280,7 @@ function stop(){
 function settings(){
  for(const key of ['row','seek','seed'])if(!$(key).value||!$(key).checkValidity())throw Error('Check '+key+' before playing.');
  return {module:moduleData,song,bank,fm:fmOn(),machine:$('machine').selectedIndex,video:$('video').selectedIndex,rate:+$('rate').value,
- row:parseInt($('row').value,16),seek:+$('seek').value,seed:+$('seed').value,mask:mask()};
+ row:parseInt($('row').value,16),seek:+$('seek').value,seed:+$('seed').value,mask:mask(),gains};
 }
 function transport(state){
  $('transport').textContent=state;
@@ -246,6 +318,7 @@ $('play').onclick=async()=>{
    const {port1,port2}=new MessageChannel();
    node.port.onmessage=({data})=>{
      if(live!==a)return;
+     if(data.ended){stop();$('status').textContent='Finished';return;}
      if(data.lanes.some((v,c)=>lanes[c]!==v)){lanes=data.lanes;draw();}
      showTime(data.time);
      data.peaks.forEach((v,c)=>$('level'+c).style.width=Math.min(100,v/16)+'%');
@@ -255,12 +328,12 @@ $('play').onclick=async()=>{
    worker.onerror=e=>fail(e.message||'Audio worker failed');
    worker.onmessage=e=>fail(e.data.error);
    node.port.postMessage({link:port1},[port1]);
-   worker.postMessage({...d,link:port2},[port2]);
+   worker.postMessage({...d,loops:$('repeat').value==='once'?1:0,link:port2},[port2]);
    node.connect(ctx.destination);transport('Play');
  }catch(e){fail(e.message);}
 };
 $('stop').onclick=stop;
-for(const key of ['row','seek','seed','machine','rate','video'])$(key).onchange=()=>{stop();estimate();};
+for(const key of ['row','seek','seed','machine','rate','video','repeat'])$(key).onchange=()=>{stop();estimate();};
 $('row').oninput=()=>{follow=true;};
 function clearTake(){
  cancel();
@@ -290,7 +363,7 @@ $('bankFile').onchange=async e=>{
   useBank(data,f.name);
  }catch(err){if(id===bankId)$('bankError').textContent=err.message;}
 };
-function load(bytes,name){
+function load(bytes,name,cart=false){
  const heap=new Uint8Array(api.memory.buffer);
  if(bytes.length===6928)heap.set(bytes,ptr);
  const err=api.smdj_load_song(probe,ptr,bytes.length);
@@ -300,6 +373,9 @@ function load(bytes,name){
   return;
  }
  stop();clearTake();song=bytes;title=name;
+ $('cart').hidden=!cart;
+ if(!cart){$('slots').replaceChildren();$('slots').onchange=null;}
+ resetGains();
  $('name').textContent=bytes===demo?'':title;$('label').textContent=bytes===demo?'Built-in demo':'Local song';
  $('row').value='00';$('seek').value=0;showTime(0);follow=true;mute=solo=0;
  warnings();mixer();
@@ -321,8 +397,24 @@ async function openSong(f){
  if(!f)return;
  const id=++loadId;
  try{
-   const data=f.size===6928?new Uint8Array(await f.arrayBuffer()):new Uint8Array();
-   if(id===loadId)load(data,f.name.replace(/\.smdj4$/i,''));
+   const data=await readInput(f);
+   if(id!==loadId)return;
+   if(data.length===6928||/\.smdj4$/i.test(f.name))return load(data,f.name.replace(/\.smdj4$/i,''));
+   const {songs,invalid}=cartSongs(data);
+   const valid=songs.filter(s=>{
+     new Uint8Array(api.memory.buffer,ptr,6928).set(s.song);
+     if(!api.smdj_load_song(probe,ptr,6928))return true;
+     invalid.push(s.i);return false;
+   });
+   if(!valid.length)throw Error('No valid songs in this save. Previous song retained.');
+   const menu=$('slots');
+   menu.replaceChildren(...valid.map(s=>new Option(hex(s.i)+' '+(s.name||'Untitled'),s.i)));
+   $('skipped').textContent=invalid.length?'Skipped invalid slots: '+invalid.map(hex).join(', '):'';
+   menu.onchange=()=>{
+     const s=valid[menu.selectedIndex];
+     load(s.song,s.name||'Slot '+hex(s.i),true);
+   };
+   menu.onchange();
  }catch(e){if(id===loadId)$('notice').textContent=e.message;}
 }
 $('open').onclick=()=>$('file').click();
@@ -331,9 +423,15 @@ $('demo').onclick=()=>{loadId++;load(demo,'Demo');};
 window.ondragover=e=>{e.preventDefault();document.querySelector('main').classList.add('drop');};
 window.ondragleave=()=>document.querySelector('main').classList.remove('drop');
 window.ondrop=e=>{e.preventDefault();window.ondragleave();openSong(e.dataTransfer.files[0]);};
+const loopExport=()=>$('units').value==='loops';
+$('units').onchange=()=>{
+ $('duration').value=loopExport()?1:30;
+ $('unit').textContent=loopExport()?'Loops':'Sec';
+ estimate();
+};
 function estimate(){
- const size=(44+4*(+$('duration').value)*(+$('rate').value))*($('stems').checked?(fmOn()?14:5):1)/1048576;
- $('estimate').textContent=size.toFixed(1)+' MiB / 128 MiB'+(size>128?' - too large':'');
+ const size=loopExport()?0:(44+4*(+$('duration').value)*(+$('rate').value))*($('stems').checked?(fmOn()?14:5):1)/1048576;
+ $('estimate').textContent=loopExport()?'From start row / 128 MiB max':size.toFixed(1)+' MiB / 128 MiB'+(size>128?' - too large':'');
  $('render').disabled=!!take||!$('duration').value||!$('duration').checkValidity()||size>128;
 }
 function cancel(){
@@ -352,17 +450,21 @@ $('render').onclick=()=>{
      if(worker!==take)return;
      if(data.error){cancel();$('progress').textContent=data.error;return;}
      if(!data.buffers){$('progress').textContent='Rendering '+Math.floor(data.progress*100)+'%';return;}
-     cancel();$('progress').textContent='Ready to download · '+stem;
+     cancel();$('progress').textContent='Ready to download · '+stem+' · '+data.seconds.toFixed(3)+' s';
      const box=$('downloads');
      for(const a of box.children)URL.revokeObjectURL(a.href);
      box.replaceChildren();serial++;
+     if(data.zip){
+       const zip=document.createElement('a');zip.textContent='All WAVs.zip';
+       zip.download=stem+'-'+serial+'.zip';zip.href=URL.createObjectURL(data.zip);box.append(zip);
+     }
      data.buffers.forEach((b,i)=>{
        const a=document.createElement('a');a.textContent=(i?outputs[i-1]:'Mix')+'.wav';
        a.download=stem+'-'+serial+'-'+a.textContent;
        a.href=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));box.append(a);
      });
    };
-   worker.postMessage({...d,duration:+$('duration').value,stems:$('stems').checked});
+   worker.postMessage({...d,duration:+$('duration').value,loops:loopExport()?+$('duration').value:0,names:outputs,stems:$('stems').checked});
  }catch(e){cancel();$('progress').textContent=e.message;}
 };
 load(demo,'Demo');estimate();

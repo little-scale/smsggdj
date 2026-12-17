@@ -114,6 +114,29 @@ for(let c=0;c<4;c++){
 ensemble.set([5,15,0,2,0],0x1580);
 for(let i=0;i<5;i++)note(ensemble,3,i+6,25+i,8);
 save('fmAll',ensemble);
+const combined=blank();
+chain(combined,0);
+combined.set([0,13,2,4,0,0,0,0,0,0,2],0x1500);
+combined.set([13,0,0,0,11,7,11,0x42,9,12,0,0,255,0,2,0],0x1600);
+note(combined,0,0,25,0,4,0x47);
+note(combined,0,3,32,0,16,0x14);
+note(combined,0,6,37,0,14,2);
+note(combined,0,9,0,255,25,0);
+note(combined,0,12,29,0,25,1);
+save('comboEcho',combined,Uint8Array.of(2,2,4,2,4,1,0,7));
+const melody=blank();chain(melody,1);
+melody.set([4,13,0,6,3,0,0,0,0,0,2,1],0x1500);
+melody.set([12,0,0,0,9,7,0,0,6,12,0,0,255,0,2,0],0x1600);
+note(melody,1,0,32,0);note(melody,1,4,37,0,22,3);
+note(melody,1,8,25,0,4,0x37);note(melody,1,10,0,255,1,0);
+save('fmTable',melody);
+const drums2=blank();chain(drums2,0);chain(drums2,2);
+drums2.set([5,13,0,1,0],0x1500);
+for(let r=0;r<16;r+=2){
+  note(drums2,0,r,r%4?26:25,0);
+  note(drums2,2,r,29,0,21,6+r%8);
+}
+save('fmBeat',drums2);
 for(let id=1;id<=25;id++)for(const mode of ['note','rest','table']){
   const v=blank();chain(v,0);
   const arg=[0,3,0,1,0x47,0x12,0xf8,1,3,2,180,0x87,2,0x84,3,4,0x23,16,0x55,2,1,9,5,0x80,0x82,0][id];

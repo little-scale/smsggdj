@@ -24,6 +24,12 @@ unsigned smdj_error_offset(const Smdj *);
 unsigned smdj_warnings(const Smdj *);
 void smdj_observe(Smdj *,Observer,void *);
 void smdj_set_mask(Smdj *,unsigned);
+/* Per-output percentage, 0..100. Raw stems are unaffected. */
+Error smdj_set_gain(Smdj *,unsigned output,unsigned percent);
+/* Measure arrangement cycles within limit PCM frames. Returns length
+   excluding startup; 0 if none. Restarts from the same row/seed and
+   sets *skip to the first tick. */
+unsigned smdj_loop_frames(Smdj *,unsigned loops,unsigned limit,unsigned *skip);
 Error smdj_start(Smdj *,unsigned row,unsigned seed);
 /* Stereo PCM16 mix and optional interleaved stereo pairs in output order:
    T1 T2 T3 NO, then (FM on only) F1 F2 F3 F4 BD SD TT TC HH.

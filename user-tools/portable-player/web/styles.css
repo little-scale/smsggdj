@@ -58,6 +58,19 @@ button:disabled { color: var(--blank); cursor: default; }
 .bar button,.channel button { padding: 4px 9px; min-height: 30px; }
 #range { color: var(--soft); }
 #prev span { display: inline-block; transform: scaleX(-1); }
+.views,#cart { display: flex; align-items:center; gap:8px; }
+#cart { margin-top:12px; flex-wrap:wrap; }
+#slots { width:auto; }
+#phrases { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; font-size:clamp(12px,1.65vw,16px); }
+#phrases>div { text-align:center; white-space:pre; line-height:1.55; }
+#phrases h2 { color:var(--soft); border-bottom:1px solid var(--rule); margin-bottom:4px; }
+.channel input[type=range] {
+  grid-column:1/-1; appearance:none; height:16px; min-height:0; margin:0;
+  padding:0; border:0; background:linear-gradient(var(--rule),var(--rule)) center / 100% 2px no-repeat;
+  cursor:pointer; max-width:145px; width:100%;
+}
+.channel input[type=range]::-webkit-slider-thumb { appearance:none; width:8px; height:14px; background:var(--fg); }
+.channel input[type=range]::-moz-range-thumb { border:0; border-radius:0; width:8px; height:14px; background:var(--fg); }
 #tracks { margin-top: 11px; padding-bottom: 5px; border-bottom: 1px solid var(--rule); }
 .lanes { display: grid; grid-template-columns: var(--gut) repeat(4,minmax(0,1fr)); align-items: center; text-align: center; }
 .lanes>span:first-child { text-align: left; }
@@ -128,6 +141,8 @@ footer {
   #drums .meter { width: 80%; }
 }
 @media(max-width:735px) {
+  #phrases { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:clamp(10px,3.15vw,16px); }
+  .channel input[type=range] { width:80%; }
   :root { --edge: 12px; --gut: 42px; }
   main { padding-top: 15px; scrollbar-gutter: auto; }
   .actions { width: 100%; gap: 6px; }
@@ -145,6 +160,9 @@ footer {
   .options details[open] { width: 100%; }
 }
 @media(max-width:550px) {
+  .bar .actions { justify-content:space-between; }
+  .views { width:100%; }
+  .views button { flex:1; }
   header { grid-template-columns: 1fr auto; row-gap: 14px; margin-bottom: 12px; }
   .title { grid-area: 2 / 1 / 3 / 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; }
   #label { font: 13px monospace; text-transform: none; flex-shrink: 0; }
@@ -166,5 +184,6 @@ footer {
   footer span:last-child { display: none; }
 }
 @media(max-width:359px) {
+  #phrases { font-size:9px; }
   .bar #range { display: none; }
 }

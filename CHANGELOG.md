@@ -12,6 +12,10 @@ The git history has the full detail; this is the curated summary.
   select a start row, mute or solo outputs, and export a stereo WAV and
   individual stems. Includes optional YM2413 playback, two demo songs and
   a native command-line renderer. No changes to either console ROM.
+- [Browser player](https://little-scale.github.io/smsggdj/) with live Phrase
+  view, read-only SMDJ4 cart slot selection, per-output volume, play-once,
+  whole-loop export and ZIP downloads. Refined KIT replacement, WAV release
+  and PAL startup timing against the v0.48 ROMs.
 
 ## v0.48 — 2026-10-25
 

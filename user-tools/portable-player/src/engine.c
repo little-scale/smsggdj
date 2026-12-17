@@ -30,7 +30,32 @@ unsigned startup_clocks(Smdj *p,unsigned row){
         }
         if(r<128)active++;
     }
+    /* KIT/WAV engage during the lane scan, before the other tracks and
+       the end-of-tick PSG flush. Don't charge them for later lanes. */
+    if(active>1)for(unsigned c=0;c<4;c++){
+        int r=start_row(p,c,row);
+        if(r==NONE)continue;
+        unsigned ph=p->data[CH+32*cell(p,c,r)];
+        if(ph==NONE)continue;
+        const uint8_t *a=p->data+PH+64*ph;
+        unsigned type=p->data[INS+16*(a[1]==NONE?0:a[1])];
+        if(a[0]&&(type==2||type==3))return (cycles+2500+3500*c)*15;
+    }
     return (cycles+active*3500)*15;
+}
+/* Estimate the time spent before a replacement trigger. The old sample
+   keeps feeding while the Z80 scans the earlier lanes of the next row. */
+unsigned row_work(Smdj *p){
+    for(unsigned c=0;c<4;c++){
+        Lane *l=&p->s.lane[c];
+        if(l->phrase==NONE||l->line>=15)continue;
+        const uint8_t *a=p->data+PH+64*l->phrase+4*(l->line+1);
+        unsigned type=p->data[INS+16*(a[1]==NONE?l->inst:a[1])];
+        /* DI stops the old IRQ feeder before the new latch is written.
+           PAL's longer VBlank loop also defers the scan behind one IRQ. */
+        if(a[0]&&type==2)return 9320+1600*c+(p->machine==GAME_GEAR?220:p->pal?540:0);
+    }
+    return 10000;
 }
 void engine_init(Smdj *p,unsigned row,unsigned seed){
     State *s=&p->s;

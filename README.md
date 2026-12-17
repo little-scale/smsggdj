@@ -24,10 +24,11 @@ One source tree builds two ROMs:
 version-stamped `.sms` (Master System) or `.gg` (Game Gear) ROM; flash to a cart
 or open in an emulator, no toolchain needed.
 
-**[Download the standalone SMSGGDJ Player](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)** (preview) —
-save the HTML file, open it in Chrome and press **Play** for the built-in
-demo. Drop in an exported `.smdj4` song to hear your own music. Works offline,
-without a server, ROM or emulator.
+**[Open the SMSGGDJ Player](https://little-scale.github.io/smsggdj/)** (preview)
+or **[download the offline HTML](https://github.com/little-scale/smsggdj/raw/refs/heads/main/user-tools/portable-player/dist/SMSGGDJ.html)**.
+Press **Play** for the demo, or drop in a `.smdj4` song or current `.sav` cart
+and select a slot. Watch the notes scroll in **Phrase** view. Everything runs
+in your browser; your music stays on your device.
 
 > **Hardware-verified Game Gear sync:** the EXT-port paddle and
 > [Chipbridge](https://github.com/little-scale/chipbridge) hardware have been
@@ -68,9 +69,10 @@ and press play.
 - **[MANUAL.md](MANUAL.md)** — the user guide: controls, screens, writing a
   song, instruments, commands, live mode, saving, sync.
 - **[Player guide and example songs](user-tools/portable-player/README.md)** —
-  play songs exported by the Save Tool, mute or solo outputs, and render
-  stereo WAVs. Enable **FM sound** for YM2413 voices and drums. Export four
-  PSG stems or all 13 outputs with FM on. KIT/WAV timing and FM playback
+  adjust individual levels, mute or solo outputs, and render stereo WAVs
+  by seconds or whole loops. Enable **FM sound** for YM2413 voices and drums.
+  Download four PSG stems or all 13 outputs with FM on, individually or
+  as a ZIP. KIT/WAV timing and FM playback
   are approximate. [Test results and limitations](user-tools/portable-player/STATUS.md).
 - **[tools/patcher.html](tools/patcher.html)** — drop a built ROM + your own
   sounds in a browser, tune them (trim, gain, tanh, fades), audition the exact

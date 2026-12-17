@@ -8,7 +8,7 @@ The tracker ROMs are unchanged. FM is optional, off by default.
 
 ## ROM comparison
 
-295 of 309 captures matched the complete ordered stream of port numbers
+318 of 318 captures matched the complete ordered stream of port numbers
 and data bytes from the actual ROM in Genesis Plus GX. This does **not** mean
 identical event timing, audio or hardware verification. 44.1 kHz stereo,
 matching video tables, same seed and Play input, no shifting or normalisation.
@@ -25,14 +25,13 @@ matching video tables, same seed and Play input, no shifting or normalisation.
 - 225/225 command cases matched: 25 IDs × note/rest/table × three systems.
   One representative parameter each on a tone instrument. This includes
   no-ops, not proof of every effect or interaction.
-- 16/18 FM cases matched, including melodic and pitched drum tests.
-  PAL duet and user patch tests have an extra key-off pair before the
-  two-second cutoff. The first frame's work can spill over into a second
-  frame on the ROM. The player groups writes within a tick.
-- Other differences: replacement KIT hits on all three profiles, WAV
-  release on NTSC and GG, and one missing final write on seven PAL tests
-  (KIT, four ramps, S03 and instrument speed 3). DAC scheduling models
-  VBlank work and line interrupts, not every CPU instruction.
+- 24/24 FM cases matched, including user patch changes, melodic tables
+  with arpeggios, pitched drums and simultaneous drums. Three more cases
+  combined echo, retriggers, delay, vibrato and table changes.
+- The original 14 differences in register sequences were resolved by
+  adjusting startup, DAC replacement, VBlank and release timing. The
+  player still groups writes within a tick and estimates CPU work. The
+  largest absolute timing error in this set was 19.78 ms (rounded up).
 - 42 trace replays checked for levels, silence and ramp order. SMS NTSC
   FM tone RMS 339 GX vs 382 replay; drums 1,074 vs 1,166. GG reference
   records FM writes but produces no isolated FM audio. The player's GGFM
@@ -50,7 +49,9 @@ matching video tables, same seed and Play input, no shifting or normalisation.
 - Chrome: offline copy and localhost; navigation, arrow direction, transport,
   bad/valid songs, busy main thread, rendering, cancellation, custom bank,
   reset and WAV equality with CLI (PSG downloads and all FM export blobs).
-  Checked layout at 320–1280 px. No manual listening or dropout measurement.
+  Checked layout at 320–1280 px, live phrase scrolling, raw and gzipped
+  saves with damaged slots, play-once, loop export, ZIP integrity and
+  a half-volume mix against its original stem. No manual listening or dropout measurement.
 
 Next: user compositions with matching banks, dense DAC/command interactions,
 GGFM hardware comparison and longer tests. No analogue calibration or

@@ -95,6 +95,21 @@ static void sequence(Smdj *p){
     start(p,0);assert(l->table==NONE);
     b[TAB+2]=0;start(p,0);assert(l->tr==1);phrase(p);assert(l->tr==2);
 }
+static void loop_checks(Smdj *p){
+    read_song("build/tone.smdj4");
+    uint8_t *g=song+16+GRID;
+    /* A two-row and a three-row column must not stop until row six. */
+    g[4]=g[1]=g[5]=g[9]=0;
+    start(p,0);
+    unsigned skip=0,n=smdj_loop_frames(p,1,48000*12,&skip);
+    assert(n>48000*9&&n<48000*10&&skip>0);
+    assert(smdj_loop_frames(p,2,n,&skip)==0);
+    unsigned two=smdj_loop_frames(p,2,48000*22,&skip);
+    assert(two>n+48000*9&&two<n+48000*10);
+    assert(smdj_set_gain(p,4,50)==ARGUMENT&&smdj_set_gain(p,0,101)==ARGUMENT);
+    memset(g,255,512);start(p,0);
+    assert(smdj_loop_frames(p,1,48000*12,&skip)==0);
+}
 static void fm_checks(Smdj *p){
     static uint8_t rom[131072];
     memcpy(rom+32768,stock_pool,98304);
@@ -131,6 +146,6 @@ static void smoke(Smdj *p){
 int main(void){
     Smdj *p=smdj_create(SMS_NTSC,VIDEO_MATCH,48000);
     assert(p&&!smdj_create(3,0,44100)&&!smdj_create(0,0,44101));
-    parser(p);sequence(p);smoke(p);fm_checks(p);smoke(p);smdj_destroy(p);
+    parser(p);sequence(p);smoke(p);loop_checks(p);fm_checks(p);smoke(p);smdj_destroy(p);
     puts("Loader, bank, row/loop, I/J/Z, hop, TBS and command smoke checks passed.");
 }

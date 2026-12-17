@@ -1,5 +1,6 @@
 [
   "four", "quiet", "tone", "stereo", "echo", "noise0", "noise4", "noise7",
   "kit0", "ramp0", "ramp1", "ramp2", "ramp3", "speed1", "speed2", "speed3", "wave",
-  "rate1", "rate2", "rate3", "swap", "fmTone", "fmDrums", "fmPatch", "fmDuet", "fmPitch", "fmAll"
+  "rate1", "rate2", "rate3", "swap", "fmTone", "fmDrums", "fmPatch", "fmDuet", "fmPitch", "fmAll",
+  "comboEcho", "fmTable", "fmBeat"
 ]

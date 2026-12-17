@@ -26,6 +26,10 @@ fs.copyFileSync('dist/SMSGGDJ.html',pageFile);
      for(const width of [320,390,550,736,821,960,1280]){
        await p.setViewportSize({width,height:width>900?1050:844});
        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+       await p.click('#phraseView');
+       assert(await p.evaluate(()=>document.querySelector('main').scrollWidth<=document.querySelector('main').clientWidth),'phrase overflow at '+width);
+       if([390,1280].includes(width))await p.screenshot({path:'build/preview-ph'+width+'.png'});
+       await p.click('#songView');
        if([390,1280].includes(width))await p.screenshot({path:'build/preview-'+width+'.png'});
        assert(await p.evaluate(()=>['body','main'].every(s=>{
          const el=document.querySelector(s);return el.scrollWidth<=el.clientWidth;
@@ -48,6 +52,10 @@ fs.copyFileSync('dist/SMSGGDJ.html',pageFile);
    await p.waitForFunction(()=>document.getElementById('status').textContent==='Playing',null,{timeout:5000})
      .catch(async e=>{console.log(await p.textContent('#status'),await p.textContent('#notice'));throw e;});
    await p.waitForSelector('.song-row .current');
+   await p.click('#phraseView');
+   await p.waitForFunction(()=>document.querySelector('#phrases .current').textContent.startsWith('02 '));
+   assert.equal(await p.locator('#phrases .current').count(),4);
+   await p.click('#songView');
    if(!hosted){
      await p.waitForFunction(()=>document.getElementById('time').value!=='0:00.0');
      await p.screenshot({path:'build/preview-play.png'});
@@ -63,7 +71,7 @@ fs.copyFileSync('dist/SMSGGDJ.html',pageFile);
    await p.selectOption('#machine',{index:2});
    await p.click('#m1');await p.check('#stems');
    await p.fill('#duration','2');await p.click('#render');
-   await p.waitForSelector('#downloads a:nth-child(5)');
+   await p.waitForSelector('#downloads a:nth-child(6)');
    const dest=fs.mkdtempSync(path.resolve('build/compare-'));
    cp.execFileSync('build/smdj-player',['--system','gg','--mask','13','--out',dest+'/Mix.wav','--stems',dest+'/all','--seconds','2','build/four.smdj4']);
    for(const file of ['Mix','T1','T2','T3','NO']){
@@ -75,7 +83,7 @@ fs.copyFileSync('dist/SMSGGDJ.html',pageFile);
    await p.fill('#duration','3600');assert(await p.isDisabled('#render'));
    await p.fill('#duration','110');await p.fill('#seek','3600');
    await p.click('#render');await p.click('#cancel');
-   assert.equal(await p.locator('#downloads a').count(),5);
+   assert.equal(await p.locator('#downloads a').count(),6);
    assert.equal(await p.textContent('#progress'),'Cancelled.');
    const bank=fs.readFileSync('build/pool.bin');
    const start=bank.readUInt16LE(9)-0x8000;
@@ -102,7 +110,7 @@ fs.copyFileSync('dist/SMSGGDJ.html',pageFile);
    await p.click('#stop');
    await p.click('#s12');
    await p.check('#stems');await p.fill('#duration','2');await p.click('#render');
-   await p.waitForSelector('#downloads a:nth-child(14)');
+   await p.waitForSelector('#downloads a:nth-child(15)');
    cp.execFileSync('build/smdj-player',['--system','gg','--fm','on','--mask','4096','--out',dest+'/fm.wav','--stems',dest+'/fm','--seconds','2','dist/FM-test.smdj4']);
    for(const file of ['Mix','T1','T2','T3','NO','F1','F2','F3','F4','BD','SD','TT','TC','HH']){
      // Read the rendered links directly: browsers throttle bulk downloads.
@@ -124,8 +132,45 @@ fs.copyFileSync('dist/SMSGGDJ.html',pageFile);
    await p.click('#demo');
    assert.equal(await p.textContent('#name'),'');
    assert.equal(await p.textContent('#label'),'Built-in demo');
+   const S=require('../../../tools/smdj4.js');
+   function slot(name){
+     const data=fs.readFileSync('build/'+name+'.smdj4');
+     return {block:data.subarray(16),echo:data.subarray(7,15),name:Buffer.from(name)};
+   }
+   const cart=S.buildSav([slot('tone'),null,slot('four'),slot('wave')],32);
+   cart[32+3*32+6]^=1;
+   const upload=async(name,buffer)=>p.setInputFiles('#file',{name,mimeType:'application/octet-stream',buffer:Buffer.from(buffer)});
+   await upload('test.sav',cart);
+   await p.waitForSelector('#name:has-text("tone")');
+   assert.equal(await p.locator('#slots option').count(),2);
+   assert.match(await p.textContent('#skipped'),/03/);
+   await p.selectOption('#slots','2');
+   assert.equal(await p.textContent('#name'),'four');
+   await upload('bad.sav',Buffer.alloc(8192));
+   await p.waitForSelector('#notice:has-text("Expected")');
+   assert.equal(await p.textContent('#name'),'four');
+   await upload('test.srm.gz',require('node:zlib').gzipSync(cart));
+   await p.waitForSelector('#name:has-text("tone")');
+   await p.selectOption('#repeat','once');await p.click('#play');
+   await p.waitForSelector('#status:has-text("Finished")');
+   await p.selectOption('#units','loops');
+   await p.locator('#gain0').evaluate(s=>{s.value=50;s.dispatchEvent(new Event('input'));});
+   await p.click('#render');
+   await p.waitForSelector('#downloads a:has-text("zip")');
+   const zip=p.waitForEvent('download');
+   await p.getByText('All WAVs.zip').click();
+   const archive=await (await zip).path();
+   cp.execFileSync('unzip',['-t',archive]);
+   const extract=file=>cp.execFileSync('unzip',['-p',archive,file+'.wav']);
+   const tone=extract('T1'),mixed=extract('Mix');
+   assert.equal(tone.length,mixed.length);
+   assert(tone.length>4*48000*1.5&&tone.length<4*48000*1.7);
+   assert(tone.subarray(44).some(Boolean));
+   for(let i=44;i<tone.length;i+=2)assert.equal(mixed.readInt16LE(i),Math.trunc(tone.readInt16LE(i)/2)||0);
+   await p.click('#demo');assert(await p.isHidden('#cart'));
+   assert.equal(await p.inputValue('#gain0'),'100');
    assert.deepEqual(errors,[]);
-   console.log(hosted?'hosted':'offline','navigation, transport, 4/13 stems, PCM equality, limits, cancellation, bank replacement and reset OK');
+   console.log(hosted?'hosted':'offline','live phrases, transport, 4/13 stems, PCM equality, limits, banks, saves, gain, ZIP and loop export OK');
    await ctx.close();
   }
  }finally{server.close();await browser.close();}

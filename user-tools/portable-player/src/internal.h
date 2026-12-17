@@ -16,7 +16,7 @@ typedef struct {
 typedef struct {uint16_t tone[3]; uint8_t att[4],noise,pan;} Registers;
 typedef struct {uint16_t period; uint8_t att,note;} Tap;
 typedef struct {
-    uint8_t mode,owner,host,speed,hold,low,byte,wave;
+    uint8_t mode,owner,host,speed,hold,low,byte,wave,replacing;
     unsigned pos,end,slot,pendingSpeed,delay;
     uint16_t phase,inc;
     uint64_t next,started;
@@ -43,6 +43,8 @@ struct Smdj {
     uint8_t *custom;
     OPLL *fm;
     uint8_t presets[64];
+    uint8_t gain[SMDJ_MAX_OUTPUTS];
+    unsigned row,seed;
     unsigned machine,pal,rate,hz,frameClocks,mask,loaded,running,warnings,offset;
     Observer observer;
     uint64_t (*replay)(Smdj *,void *);
@@ -51,6 +53,7 @@ struct Smdj {
 };
 void engine_init(Smdj *,unsigned,unsigned);
 unsigned startup_clocks(Smdj *,unsigned);
+unsigned row_work(Smdj *);
 void dac_speed(Smdj *,unsigned);
 void reset_chip(Smdj *);
 extern const uint8_t stock_pool[];

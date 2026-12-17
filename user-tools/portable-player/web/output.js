@@ -24,7 +24,7 @@ class PlayerOutput extends AudioWorkletProcessor {
 
   enqueue(data) {
       this.blocks[(this.head + this.count) % this.blocks.length] = data;
-      if (++this.count === this.blocks.length) this.ready = true;
+      if (++this.count === this.blocks.length || data.status.ended) this.ready = true;
 
   }
 
